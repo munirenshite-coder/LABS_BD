@@ -1,0 +1,87 @@
+{% load static %}
+<html lang="ru">
+<head>
+    {% load static %}
+    <meta charset="UTF-8">
+    <title>Мои бронирования</title>
+    <link rel="stylesheet" href="{% static 'booking/style.css' %}">
+</head>
+<body>
+    <div class="container">
+        <h1>Мои бронирования</h1>
+
+        <div class="nav-links">
+            <a href="{% url 'reservation_create' %}" class="btn" style="display: inline-block;">+ Создать новую бронь</a>
+            <a href="/admin/" style="margin-left: 15px;">Административная панель</a>
+        </div>
+
+        <hr>
+
+        <!-- форма фильтрации (задание 2) -->
+        <form method="get" class="filter-box">
+            <div class="form-group">
+                <label for="equipment">Оборудование:</label>
+                <select name="equipment" id="equipment">
+                    <option value="">-- Всё оборудование --</option>
+                    {% for eq in equipments %}
+                    <option value="{{ eq.id }}" {% if selected_equipment == eq.id|stringformat:"s" %}selected{% endif %}>
+                    {{ eq.name }} ({{ eq.inventory_number }})
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="start_date">Дата начала (от):</label>
+                <input type="date" name="start_date" id="start_date" value="{{ selected_date }}">
+            </div>
+
+            <div>
+                <button type="submit">Применить</button>
+                <a href="{% url 'reservation_list' %}" class="btn btn-secondary" style="padding: 8px 12px; display: inline-block; text-decoration: none;">Сбросить</a>
+            </div>
+        </form>
+
+        <hr>
+
+        <!-- список бронирований -->
+        {% for item in items %}
+          <div class="booking-card {% if not item.confirmed %}canceled{% endif %}">
+            <p style="margin: 0 0 10px 0;">
+              <strong style="font-size: 16px;">{{ item.equipment.name }}</strong> <span style="color: #6c757d;">(Инв. №: {{ item.equipment.inventory_number }})</span><br>
+              <span style="display: inline-block; margin-top: 5px;"> <strong>Период:</strong> {{ item.start }} — {{ item.end }}</span><br>
+              <span style="display: inline-block; margin-top: 3px;"> <strong>Цель:</strong> {{ item.purpose }}</span><br>
+              <span style="display: inline-block; margin-top: 3px;"> <strong>Статус:</strong>
+              {% if item.confirmed %}
+                <span style="color: #28a745; font-weight: bold;">Подтверждено</span>
+              {% else %}
+                <span style="color: #6c757d; font-weight: bold;">Отменено</span>
+              {% endif %}
+              </span>
+            </p>
+
+            <!-- кнопки управления записью -->
+            <div class="actions">
+                <a href="{% url 'reservation_edit' item.pk %}" class="btn btn-secondary" style="padding: 5px 10px; font-size: 13px; text-decoration: none;">Изменить</a>
+
+                {% if item.confirmed %}
+                  <!-- кнопка отмены бронирования (задание 1) -->
+                  <form method="post" action="{% url 'reservation_cancel' item.pk %}" style="margin:0;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-warning" style="padding: 5px 10px; font-size: 13px;">Отменить бронь</button>
+                  </form>
+                {% endif %}
+
+                <!-- кнопка полного удаления записи из БД -->
+                <form method="post" action="{% url 'reservation_delete' item.pk %}" style="margin:0;">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-danger" style="padding: 5px 10px; font-size: 13px;" onclick="return confirm('Вы уверены, что хотите полностью удалить запись?');">Удалить</button>
+                </form>
+            </div>
+          </div>
+        {% empty %}
+          <p style="color: #6c757d; text-align: center; padding: 20px;">Бронирований по вашему запросу не найдено.</p>
+        {% endfor %}
+    </div>
+</body>
+</html>

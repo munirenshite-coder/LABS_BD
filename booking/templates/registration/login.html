@@ -1,0 +1,30 @@
+{% load static %}
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Вход в систему</title>
+    <link rel="stylesheet" href="{% static 'booking/style.css' %}">
+</head>
+<body style="height: 100vh; display: flex; justify-content: center; align-items: center;">
+    <div class="container" style="max-width: 400px; text-align: center;">
+        <h2 style="margin-bottom: 20px;">Вход в систему</h2>
+
+        <!-- вывод ошибок формы, если они есть -->
+        {% if form.errors %}
+            <p style="color: #dc3545; font-size: 14px; margin-bottom: 15px;">
+                Неверное имя пользователя или пароль. Попробуйте снова.
+            </p>
+        {% endif %}
+
+        <form method="post" style="text-align: left;">
+            {% csrf_token %}
+
+            <div style="margin-bottom: 15px;">
+                {{ form.as_p }}
+            </div>
+
+            <button type="submit" style="width: 100%; padding: 10px; font-size: 15px; margin-top: 10px;">Войти</button>
+        </form>
+    </div>
+</body>
+</html>

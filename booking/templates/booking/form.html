@@ -1,0 +1,28 @@
+{% load static %}
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Бронирование оборудования</title>
+    <link rel="stylesheet" href="{% static 'booking/style.css' %}">
+</head>
+<body>
+    <div class="container" style="max-width: 500px;">
+        <h2>Бронирование оборудования</h2>
+
+        <form method="post">
+            {% csrf_token %}
+
+            {{ form.non_field_errors }}
+
+            <div style="margin-bottom: 15px;">
+                {{ form.as_p }}
+            </div>
+
+            <div style="display: flex; gap: 10px; align-items: center; margin-top: 20px;">
+                <button type="submit">Сохранить</button>
+                <a href="{% url 'reservation_list' %}" class="btn btn-secondary" style="text-decoration: none; display: inline-block; line-height: normal;">Отмена</a>
+            </div>
+        </form>
+    </div>
+</body>
+</html>
